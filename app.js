@@ -505,21 +505,20 @@ function renderDashboard() {
 /* ========== LEVELS ========== */
 function renderLevelsMap() {
   const map = document.getElementById('levels-map');
-  const current = state.levelsCompleted.length;
-  map.innerHTML = LEVELS.map((lv, i) => {
-    const locked = i > 0 && !state.levelsCompleted.includes(LEVELS[i - 1].id);
+  const firstIncomplete = LEVELS.find(lv => !state.levelsCompleted.includes(lv.id))?.id;
+  map.innerHTML = LEVELS.map((lv) => {
     const completed = state.levelsCompleted.includes(lv.id);
-    const isCurrent = !locked && !completed;
+    const isCurrent = lv.id === firstIncomplete;
     const prog = state.levelProgress[lv.id] || 0;
-    return `<div class="level-card ${locked ? 'locked' : ''} ${completed ? 'completed' : ''} ${isCurrent ? 'current' : ''}" data-level="${lv.id}">
+    return `<div class="level-card ${completed ? 'completed' : ''} ${isCurrent ? 'current' : ''}" data-level="${lv.id}">
       <div class="level-num">${lv.id}</div>
       <div class="level-info"><h3>${lv.title}</h3><p>${lv.desc}</p></div>
-      <div class="level-status">${completed ? '✅' : locked ? '🔒' : '▶️'}</div>
+      <div class="level-status">${completed ? '✅' : '▶️'}</div>
       <div class="level-progress-bar"><div class="level-progress-fill" style="width:${prog}%"></div></div>
     </div>`;
   }).join('');
 
-  map.querySelectorAll('.level-card:not(.locked)').forEach(card => {
+  map.querySelectorAll('.level-card').forEach(card => {
     card.addEventListener('click', () => openLevel(+card.dataset.level));
   });
 }
