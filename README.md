@@ -12,6 +12,7 @@ Web gamificada para preparar el examen de **Accés a Dades (Java — Persistènc
 - Expresiones regulares (`Pattern`/`Matcher`)
 - Ficheros HTML
 - Jackson (JSON/XML con `ObjectMapper`/`XmlMapper`)
+- Ejercicios prácticos: `.dat`, `RandomAccessFile`, buffers, regex y anotaciones Jackson
 
 ## Archivos
 
@@ -54,6 +55,7 @@ npx serve .
 | **Niveles** | 8 bloques con resumen, mini test y reto final |
 | **Repaso rápido** | 10 preguntas aleatorias |
 | **Repasar fallos** | Preguntas que has fallado (spaced repetition) |
+| **Ejercicios prácticos** | Retos tipo examen para programar `.dat`, RAF, JSON/XML y regex |
 | **Simulacro** | 20 preguntas, 30 min, nota sobre 10 |
 | **Plan 3 días** | Ruta del 14 al 17 de junio |
 | **Jefe final** | 15 preguntas mezcladas con temporizador |
