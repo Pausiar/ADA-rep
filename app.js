@@ -315,6 +315,99 @@ const QUESTIONS = [
   { id: 'j10', level: 8, topic: 'Regex', type: 'test', q: '¿Qué hace matcher.replaceAll("****")?', options: ['Añade asteriscos al final', 'Sustituye TODAS las coincidencias por ****', 'Cuenta coincidencias', 'Divide la cadena'], answer: 1, explain: 'replaceAll sustituye cada match del patrón en toda la cadena.' }
 ];
 
+
+const PRACTICES = [
+  {
+    title: 'Serializar alumnos en alumnos.dat',
+    level: 'Base',
+    goal: 'Crear una clase Alumno Serializable y guardar/leer una lista con ObjectOutputStream/ObjectInputStream.',
+    tasks: [
+      'Define Alumno con nombre, edad, nota y un campo transient passwordCampus.',
+      'Escribe 3 alumnos en alumnos.dat usando try-with-resources.',
+      'Lee el fichero y comprueba que passwordCampus vuelve como null.'
+    ],
+    hints: ['implements Serializable', 'writeObject(lista)', 'readObject() requiere casting y puede lanzar ClassNotFoundException'],
+    check: 'Si imprimes los alumnos deserializados, aparecen nombre/edad/nota pero no la contraseña.'
+  },
+  {
+    title: 'RandomAccessFile: poner números en una posición X',
+    level: 'Clave de examen',
+    goal: 'Guardar 10 int en numeros.dat y sustituir el número de la posición lógica indicada.',
+    tasks: [
+      'Crea numeros.dat con 10 enteros usando writeInt.',
+      'Pide una posición 0..9 y un nuevo valor.',
+      'Calcula byteOffset = posicion * Integer.BYTES; haz seek(byteOffset); writeInt(valor).',
+      'Vuelve a leer el fichero completo y muestra la lista final.'
+    ],
+    hints: ['Un int ocupa 4 bytes', 'La posición 0 empieza en byte 0; la 3 empieza en byte 12', 'Abre en modo "rw"'],
+    check: 'Cambiar posición 4 a 99 modifica solo el quinto número.'
+  },
+  {
+    title: 'Buffered streams para copiar un .dat',
+    level: 'Rendimiento',
+    goal: 'Copiar cualquier .dat binario con buffer externo y BufferedInputStream/BufferedOutputStream.',
+    tasks: [
+      'Abre origen.dat con BufferedInputStream y copia.dat con BufferedOutputStream.',
+      'Usa byte[] buffer = new byte[4096].',
+      'Bucle: while ((n = bis.read(buffer)) != -1) bos.write(buffer, 0, n).',
+      'Comprueba que length() de origen y copia coincide.'
+    ],
+    hints: ['No uses Reader/Writer para binario', 'close() hace flush; aun así puedes llamar flush() al final'],
+    check: 'La copia pesa lo mismo y se puede leer con el mismo programa que el original.'
+  },
+  {
+    title: 'JSON de apoyo a Java con Jackson',
+    level: 'POJO + mapper',
+    goal: 'Convertir objetos Java a JSON y leerlos de vuelta con ObjectMapper.',
+    tasks: [
+      'Crea Producto con constructor vacío, getters y setters.',
+      'Usa @JsonProperty("precio_final") para cambiar el nombre de una propiedad.',
+      'Usa @JsonIgnore en un campo interno.',
+      'Serializa con writeValue(new File("productos.json"), lista) y deserializa con readValue.'
+    ],
+    hints: ['ObjectMapper es para JSON', 'Para listas: new TypeReference<List<Producto>>() {}', 'Sin constructor vacío suele fallar'],
+    check: 'El JSON contiene precio_final y no contiene el campo marcado con @JsonIgnore.'
+  },
+  {
+    title: 'XML con propiedades/anotaciones de Jackson',
+    level: 'JSON/XML',
+    goal: 'Mapear un objeto a XML con raíz, atributos y elementos usando XmlMapper.',
+    tasks: [
+      'Anota la clase Biblioteca con @JacksonXmlRootElement(localName="biblioteca").',
+      'Marca un campo id como atributo con @JacksonXmlProperty(isAttribute=true).',
+      'Controla una lista de libros con @JacksonXmlElementWrapper(localName="libros") y @JacksonXmlProperty(localName="libro").',
+      'Serializa y lee biblioteca.xml con XmlMapper.'
+    ],
+    hints: ['XmlMapper es del módulo jackson-dataformat-xml', 'Atributo: <biblioteca id="1">', 'Wrapper evita XML plano difícil de leer'],
+    check: 'El XML tiene una etiqueta raíz biblioteca, un atributo id y varios nodos libro.'
+  },
+  {
+    title: 'Leer regex: ¿qué valida?',
+    level: 'Razonamiento',
+    goal: 'Dado un patrón, explicar ejemplos válidos/no válidos sin ejecutar código.',
+    tasks: [
+      'Analiza ^[A-Z]{2}-\\d{3}$: escribe 3 cadenas válidas y 3 inválidas.',
+      'Analiza \\b[a-zA-Z]{4,}\\b: indica qué palabras encontraría dentro de una frase.',
+      'Explica cuándo usar matches() y cuándo find().'
+    ],
+    hints: ['^ y $ obligan cadena completa', '\\d es dígito', '\\b es límite de palabra', '{2} exacto; {4,} mínimo 4'],
+    check: 'AB-123 valida; A-123, AB-12 y ab-123 no validan el primer regex.'
+  },
+  {
+    title: 'Regex para censurar palabrotas',
+    level: 'Aplicado',
+    goal: 'Usar Pattern/Matcher para encontrar palabras prohibidas y cambiarlas por asteriscos.',
+    tasks: [
+      'Construye un patrón con alternativas: (?i)\\b(tonto|feo|malo)\\b.',
+      'Usa matcher.replaceAll(m -> "*".repeat(m.group().length())) en Java 9+ o replaceAll("****") si basta tamaño fijo.',
+      'Comprueba que no censura partes de palabras gracias a \\b.',
+      'Añade una versión que cuente cuántas coincidencias había con while (matcher.find()).'
+    ],
+    hints: ['(?i) ignora mayúsculas/minúsculas', 'Pattern.quote ayuda si una palabra prohibida tiene símbolos', 'Matcher.quoteReplacement evita problemas con $ y \\ en reemplazos'],
+    check: '"Eres tonto" queda censurado, pero "atontado" no se toca si usas límites de palabra.'
+  }
+];
+
 const PLAN_3_DAYS = [
   {
     day: 14, date: '14 jun', title: 'Día 1 — Fundamentos',
@@ -901,6 +994,33 @@ function finishGame() {
   renderDashboard();
 }
 
+/* ========== PRACTICES ========== */
+function renderPractices() {
+  const list = document.getElementById('practice-list');
+  list.innerHTML = PRACTICES.map((p, idx) => `
+    <article class="practice-card">
+      <div class="practice-head">
+        <span class="practice-num">${idx + 1}</span>
+        <div>
+          <h3>${p.title}</h3>
+          <span class="practice-level">${p.level}</span>
+        </div>
+      </div>
+      <p class="practice-goal">${p.goal}</p>
+      <div class="practice-grid">
+        <section>
+          <h4>✅ Enunciado</h4>
+          <ol>${p.tasks.map(t => `<li>${t}</li>`).join('')}</ol>
+        </section>
+        <section>
+          <h4>💡 Pistas</h4>
+          <ul>${p.hints.map(h => `<li>${h}</li>`).join('')}</ul>
+        </section>
+      </div>
+      <div class="practice-check"><strong>Comprobación:</strong> ${p.check}</div>
+    </article>`).join('');
+}
+
 /* ========== PLAN ========== */
 function renderPlan() {
   const today = new Date().getDate();
@@ -969,6 +1089,7 @@ function init() {
         case 'levels': renderLevelsMap(); showView('levels'); break;
         case 'quick-review': startGame('quick'); break;
         case 'weak-review': startGame('weak'); break;
+        case 'practices': renderPractices(); showView('practices'); break;
         case 'exam': startGame('exam'); break;
         case 'boss': startGame('final-boss'); break;
         case 'plan': renderPlan(); showView('plan'); break;

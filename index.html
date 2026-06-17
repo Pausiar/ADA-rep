@@ -91,6 +91,11 @@
           <span class="action-title">Repasar Fallos</span>
           <span class="action-desc" id="weak-count-label">0 preguntas débiles</span>
         </button>
+        <button class="action-btn accent" data-action="practices">
+          <span class="action-icon">🧪</span>
+          <span class="action-title">Ejercicios Prácticos</span>
+          <span class="action-desc">RAF · .dat · JSON/XML · Regex</span>
+        </button>
         <button class="action-btn danger" data-action="exam">
           <span class="action-icon">📝</span>
           <span class="action-title">Simulacro de Examen</span>
@@ -180,6 +185,18 @@
         <h2>Resultados</h2>
       </header>
       <div class="results-panel" id="results-panel"></div>
+    </section>
+
+    <!-- Practical exercises -->
+    <section id="view-practices" class="view">
+      <header class="view-header">
+        <button class="btn-back" data-back>← Volver</button>
+        <h2>Ejercicios Prácticos</h2>
+      </header>
+      <div class="practice-intro">
+        <p>Retos tipo examen para practicar escritura de código y razonamiento: serialización en <code>.dat</code>, acceso aleatorio con posiciones, buffers, Jackson JSON/XML, propiedades/anotaciones y regex.</p>
+      </div>
+      <div class="practice-list" id="practice-list"></div>
     </section>
 
     <!-- 3-day plan -->
